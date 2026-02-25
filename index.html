@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MOO – BCS Care Game</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ======== MAIN GAME CONTAINER ======== -->
+<div id="game-container">
+
+  <!-- HEADER -->
+  <div id="header">
+    <div id="level-badge">
+      <span id="level-label">LEVEL</span>
+      <span id="level-num">1</span>
+    </div>
+    <div id="score-display">
+      <span id="score-val">0</span>
+      <span>pts</span>
+    </div>
+    <div id="day-display">
+      <span>Day</span>
+      <span id="day-num">1</span>
+    </div>
+  </div>
+
+  <!-- BCS BAR -->
+  <div id="bcs-section">
+    <div id="bcs-header">
+      <span id="bcs-label-text">Body Condition Score</span>
+      <span id="bcs-value">1.5</span>
+    </div>
+    <div id="bcs-bar-wrap">
+      <div id="bcs-track">
+        <div id="bcs-ideal-zone"></div>
+        <div id="bcs-fill"></div>
+        <div id="bcs-pointer"></div>
+      </div>
+      <div id="bcs-scale">
+        <span>1<br/><small>Thin</small></span>
+        <span>2</span>
+        <span>3<br/><small>Ideal</small></span>
+        <span>4</span>
+        <span>5<br/><small>Fat</small></span>
+      </div>
+    </div>
+    <div id="bcs-status">↑ Needs Nutrition</div>
+  </div>
+
+  <!-- STATS MINI-BARS -->
+  <div id="stats-panel">
+    <div class="stat-row">
+      <span class="stat-icon">🌾</span>
+      <div class="stat-bar-wrap"><div class="stat-bar-fill" id="nutrition-fill"></div></div>
+      <span class="stat-num" id="nutrition-value">15</span>
+    </div>
+    <div class="stat-row">
+      <span class="stat-icon">❤️</span>
+      <div class="stat-bar-wrap"><div class="stat-bar-fill" id="health-fill"></div></div>
+      <span class="stat-num" id="health-value">35</span>
+    </div>
+    <div class="stat-row">
+      <span class="stat-icon">💧</span>
+      <div class="stat-bar-wrap"><div class="stat-bar-fill" id="water-fill"></div></div>
+      <span class="stat-num" id="water-value">20</span>
+    </div>
+  </div>
+
+  <!-- COW AREA -->
+  <div id="cow-area">
+    <!-- Need bubble above cow -->
+    <div id="need-bubble" class="hidden">
+      <span id="need-icon">🌾</span>
+      <span id="need-text">Hungry!</span>
+    </div>
+
+    <!-- Particle container -->
+    <div id="particles"></div>
+
+    <!-- Score popup -->
+    <div id="score-popup" class="hidden"></div>
+
+    <!-- The SVG Cow -->
+    <div id="cow-wrap">
+      <svg id="cow-svg" viewBox="0 0 220 240" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <filter id="glow-filter">
+            <feGaussianBlur stdDeviation="3" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <filter id="sick-filter">
+            <feColorMatrix type="matrix"
+              values="0.4 0.6 0   0 0
+                      0.1 0.8 0.1 0 0
+                      0.1 0.4 0.1 0 0
+                      0   0   0   1 0"/>
+          </filter>
+        </defs>
+
+        <!-- Main cow group (for whole-body transforms) -->
+        <g id="cow-group">
+
+          <!-- TAIL -->
+          <g id="cow-tail">
+            <path d="M 178 145 Q 200 130 192 110 Q 188 98 196 92"
+                  fill="none" stroke="#d4aa70" stroke-width="6" stroke-linecap="round"/>
+            <circle cx="196" cy="89" r="9" fill="#c8a060" stroke="#a88040" stroke-width="1.5"/>
+          </g>
+
+          <!-- BODY -->
+          <g id="cow-body-group">
+            <ellipse id="cow-body" cx="105" cy="155" rx="78" ry="52"
+                     fill="#f8f5ee" stroke="#333" stroke-width="3"/>
+            <!-- Spots -->
+            <ellipse id="spot1" cx="78" cy="140" rx="22" ry="17"
+                     fill="#2a2a2a" transform="rotate(-25 78 140)"/>
+            <ellipse id="spot2" cx="138" cy="145" rx="16" ry="22"
+                     fill="#2a2a2a" transform="rotate(18 138 145)"/>
+            <ellipse id="spot3" cx="105" cy="168" rx="14" ry="10"
+                     fill="#2a2a2a" transform="rotate(5 105 168)"/>
+          </g>
+
+          <!-- UDDER -->
+          <g id="cow-udder">
+            <ellipse cx="105" cy="200" rx="28" ry="13"
+                     fill="#ffb3c1" stroke="#cc8899" stroke-width="2"/>
+            <rect x="88"  y="207" width="9"  height="13" rx="4.5" fill="#ff9aaa" stroke="#cc7788" stroke-width="1.5"/>
+            <rect x="101" y="209" width="9"  height="13" rx="4.5" fill="#ff9aaa" stroke="#cc7788" stroke-width="1.5"/>
+            <rect x="114" y="207" width="9"  height="13" rx="4.5" fill="#ff9aaa" stroke="#cc7788" stroke-width="1.5"/>
+          </g>
+
+          <!-- BACK LEGS -->
+          <rect x="118" y="192" width="18" height="42" rx="6" fill="#f0ede4" stroke="#333" stroke-width="2.5"/>
+          <rect x="143" y="192" width="18" height="42" rx="6" fill="#f0ede4" stroke="#333" stroke-width="2.5"/>
+
+          <!-- FRONT LEGS -->
+          <rect x="55"  y="192" width="18" height="42" rx="6" fill="#f0ede4" stroke="#333" stroke-width="2.5"/>
+          <rect x="80"  y="192" width="18" height="42" rx="6" fill="#f0ede4" stroke="#333" stroke-width="2.5"/>
+
+          <!-- NECK -->
+          <rect id="cow-neck" x="85" y="108" width="38" height="35" rx="10"
+                fill="#f8f5ee" stroke="#333" stroke-width="3"/>
+
+          <!-- HEAD -->
+          <g id="cow-head">
+            <!-- Ears -->
+            <ellipse id="ear-left"  cx="68" cy="78" rx="15" ry="10"
+                     fill="#f0c0a0" stroke="#333" stroke-width="2"
+                     transform="rotate(-25 68 78)"/>
+            <ellipse id="ear-right" cx="152" cy="78" rx="15" ry="10"
+                     fill="#f0c0a0" stroke="#333" stroke-width="2"
+                     transform="rotate(25 152 78)"/>
+
+            <!-- Horns -->
+            <ellipse cx="83"  cy="54" rx="7" ry="14" fill="#d4aa70" stroke="#a07840" stroke-width="2"
+                     transform="rotate(-18 83 54)"/>
+            <ellipse cx="137" cy="54" rx="7" ry="14" fill="#d4aa70" stroke="#a07840" stroke-width="2"
+                     transform="rotate(18 137 54)"/>
+
+            <!-- Head shape -->
+            <ellipse id="head-shape" cx="110" cy="84" rx="43" ry="35"
+                     fill="#f8f5ee" stroke="#333" stroke-width="3"/>
+
+            <!-- Eyes -->
+            <g id="eye-left">
+              <circle cx="92"  cy="78" r="9"  fill="white" stroke="#333" stroke-width="2"/>
+              <circle id="pupil-left"  cx="93"  cy="80" r="5"  fill="#1a1a1a"/>
+              <circle cx="96"  cy="77" r="1.5" fill="white"/>
+            </g>
+            <g id="eye-right">
+              <circle cx="128" cy="78" r="9"  fill="white" stroke="#333" stroke-width="2"/>
+              <circle id="pupil-right" cx="129" cy="80" r="5"  fill="#1a1a1a"/>
+              <circle cx="132" cy="77" r="1.5" fill="white"/>
+            </g>
+
+            <!-- Snout -->
+            <ellipse id="cow-snout" cx="110" cy="102" rx="21" ry="14"
+                     fill="#f0c0a0" stroke="#333" stroke-width="2"/>
+            <!-- Nostrils -->
+            <ellipse cx="102" cy="102" rx="5" ry="4" fill="#cc9080"/>
+            <ellipse cx="118" cy="102" rx="5" ry="4" fill="#cc9080"/>
+            <!-- Mouth -->
+            <path id="cow-mouth" d="M 100 112 Q 110 118 120 112"
+                  fill="none" stroke="#333" stroke-width="2.5" stroke-linecap="round"/>
+
+            <!-- Blush cheeks (happy state) -->
+            <ellipse id="blush-left"  cx="79"  cy="94" rx="9" ry="6" fill="#ffaabb" opacity="0"/>
+            <ellipse id="blush-right" cx="141" cy="94" rx="9" ry="6" fill="#ffaabb" opacity="0"/>
+
+            <!-- Sick overlay (green tint patch) -->
+            <ellipse id="sick-patch" cx="110" cy="84" rx="43" ry="35"
+                     fill="#88cc44" opacity="0"/>
+
+            <!-- Sweat drops (thirsty) -->
+            <g id="sweat-drops" opacity="0">
+              <path d="M 155 65 Q 158 70 155 76 Q 152 70 155 65" fill="#44aaff"/>
+              <path d="M 163 72 Q 166 77 163 83 Q 160 77 163 72" fill="#44aaff"/>
+            </g>
+
+            <!-- ZZZ (hungry daze) -->
+            <g id="hunger-daze" opacity="0">
+              <text x="155" y="60" font-size="12" fill="#888" font-weight="bold">z</text>
+              <text x="162" y="53" font-size="15" fill="#888" font-weight="bold">Z</text>
+              <text x="170" y="44" font-size="18" fill="#888" font-weight="bold">Z</text>
+            </g>
+          </g>
+
+        </g><!-- /cow-group -->
+      </svg>
+
+      <!-- Reaction emoji overlay -->
+      <div id="reaction-emoji" class="hidden"></div>
+    </div>
+  </div>
+
+  <!-- ACTION BUTTONS -->
+  <div id="action-panel">
+    <button class="action-btn" id="btn-feed"      onclick="gameAction('feed')">
+      <span class="btn-icon">🌾</span><span class="btn-label">Feed</span>
+    </button>
+    <button class="action-btn" id="btn-water"     onclick="gameAction('water')">
+      <span class="btn-icon">💧</span><span class="btn-label">Water</span>
+    </button>
+    <button class="action-btn" id="btn-deworm"    onclick="gameAction('deworm')">
+      <span class="btn-icon">💊</span><span class="btn-label">Deworm</span>
+    </button>
+    <button class="action-btn" id="btn-vaccinate" onclick="gameAction('vaccinate')">
+      <span class="btn-icon">💉</span><span class="btn-label">Vaccinate</span>
+    </button>
+    <button class="action-btn" id="btn-exercise"  onclick="gameAction('exercise')">
+      <span class="btn-icon">🏃</span><span class="btn-label">Exercise</span>
+    </button>
+    <button class="action-btn" id="btn-groom"     onclick="gameAction('groom')">
+      <span class="btn-icon">🪥</span><span class="btn-label">Groom</span>
+    </button>
+  </div>
+
+  <!-- MILK DISPLAY -->
+  <div id="milk-panel">
+    <span>🥛 Milk Production:</span>
+    <span id="milk-value">0.0</span>
+    <span>L/day</span>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toast-container"></div>
+
+</div><!-- /game-container -->
+
+<!-- ======== OVERLAYS ======== -->
+
+<!-- Level Intro Overlay -->
+<div id="intro-overlay" class="overlay">
+  <div class="overlay-card intro-card">
+    <div class="overlay-badge" id="intro-level-badge">LEVEL 1</div>
+    <h2 id="intro-title">Nurse the Weak Cow</h2>
+    <div class="bcs-preview">
+      <div class="bcs-icon">🐄</div>
+      <div class="bcs-arrow">→</div>
+      <div class="bcs-icon">🐄✨</div>
+    </div>
+    <p id="intro-desc">Your cow is underweight. Feed and care for her to reach BCS 3.0!</p>
+    <div class="goal-box">
+      <span>🎯 Goal: </span><span id="intro-goal">Reach BCS 3.0</span>
+    </div>
+    <button class="overlay-btn primary" onclick="startLevel()">Start! 🚀</button>
+  </div>
+</div>
+
+<!-- Tip Overlay -->
+<div id="tip-overlay" class="overlay hidden">
+  <div class="overlay-card tip-card">
+    <div class="tip-icon-large" id="tip-icon">🌾</div>
+    <h3 id="tip-title">Feeding & Body Condition</h3>
+    <p id="tip-text">Proper nutrition is key to maintaining ideal BCS.</p>
+    <div id="tip-bcs-impact" class="bcs-impact-badge"></div>
+    <div id="tip-fact" class="fact-box"></div>
+    <button class="overlay-btn primary" onclick="closeTip()">Got it! ✓</button>
+  </div>
+</div>
+
+<!-- Level Complete Overlay -->
+<div id="levelup-overlay" class="overlay hidden">
+  <div class="overlay-card win-card">
+    <div class="win-stars">⭐⭐⭐</div>
+    <h2 id="levelup-title">Level Complete!</h2>
+    <div class="win-stats">
+      <div class="win-stat"><span class="ws-icon">📊</span><span id="levelup-bcs">BCS: 3.2</span></div>
+      <div class="win-stat"><span class="ws-icon">🥛</span><span id="levelup-milk">12L/day</span></div>
+      <div class="win-stat"><span class="ws-icon">🏆</span><span id="levelup-score">Score: 200</span></div>
+    </div>
+    <p id="levelup-msg">Excellent care! Your cow is healthy!</p>
+    <button class="overlay-btn primary" onclick="closeLevelUp()">Next Level →</button>
+  </div>
+</div>
+
+<!-- Game Over Overlay -->
+<div id="gameover-overlay" class="overlay hidden">
+  <div class="overlay-card lose-card">
+    <div class="lose-icon">💔</div>
+    <h2>Oh no!</h2>
+    <p id="gameover-reason">Your cow's condition dropped too low.</p>
+    <div class="lose-stats">
+      <div><span>Final BCS: </span><span id="gameover-bcs">1.2</span></div>
+      <div><span>Score: </span><span id="gameover-score">45</span></div>
+    </div>
+    <div class="tip-reminder" id="gameover-tip"></div>
+    <button class="overlay-btn primary" onclick="restartGame()">Try Again 🔄</button>
+  </div>
+</div>
+
+<!-- All Levels Complete -->
+<div id="complete-overlay" class="overlay hidden">
+  <div class="overlay-card complete-card">
+    <div class="complete-trophy">🏆</div>
+    <h2>Champion Farmer!</h2>
+    <p>You mastered all 4 levels of cow care!</p>
+    <div class="complete-stats">
+      <div>Total Score: <strong id="complete-score">0</strong></div>
+      <div>Peak Milk: <strong id="complete-milk">0</strong> L/day</div>
+    </div>
+    <p class="complete-msg">You now understand Body Condition Scoring and its impact on dairy cow health! 🐄🥛</p>
+    <button class="overlay-btn primary" onclick="restartGame()">Play Again</button>
+  </div>
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>
